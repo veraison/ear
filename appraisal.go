@@ -28,6 +28,7 @@ type Appraisal struct {
 	EndorserClaims               SupplyChainClaims       `cbor:"1014,keyasint,omitempty" json:"ear_endorser_claims,omitempty"`
 	ReferenceValueProviderClaims SupplyChainClaims       `cbor:"1015,keyasint,omitempty" json:"ear_reference_value_provider_claims,omitempty"`
 	TransportIdentityKey         *TransportIdentityKey   `cbor:"1012,keyasint,omitempty" json:"eat_transport_identity_key,omitempty"`
+	SecretWrappingKeys           *SecretWrappingKeys     `cbor:"1013,keyasint,omitempty" json:"eat_secret_wrapping_keys,omitempty"`
 	Extensions                   *Extensions             `cbor:"-" json:"-"`
 }
 
@@ -89,6 +90,8 @@ func AppraisalFromAny(input any) (*Appraisal, error) {
 			err = setClaim("ear_reference_value_provider_claims", &appraisal.ReferenceValueProviderClaims, value, SupplyChainClaimsFromAny)
 		case eat.IntOrStringFromString("eat_transport_identity_key"), eat.IntOrStringFromInt(1012):
 			err = setClaim("eat_transport_identity_key", &appraisal.TransportIdentityKey, value, TransportIdentityKeyFromAny)
+		case eat.IntOrStringFromString("eat_secret_wrapping_keys"), eat.IntOrStringFromInt(1013):
+			err = setClaim("eat_secret_wrapping_keys", &appraisal.SecretWrappingKeys, value, SecretWrappingKeysFromAny)
 		default:
 			extensions.Set(key, value)
 		}
@@ -164,6 +167,21 @@ func (o *Appraisal) Validate() error {
 	if o.TransportIdentityKey != nil {
 		if err := o.TransportIdentityKey.Validate(); err != nil {
 			return fmt.Errorf("eat_transport_identity_key: %w", err)
+		}
+	}
+
+	if o.SecretWrappingKeys != nil {
+		if err := o.SecretWrappingKeys.Validate(); err != nil {
+			return fmt.Errorf("eat_secret_wrapping_keys: %w", err)
+		}
+
+		for _, label := range []eat.IntOrString{
+			eat.IntOrStringFromString("eat_secret_wrapping_keys"),
+			eat.IntOrStringFromInt(1013),
+		} {
+			if _, ok := o.VerifierClaims[label]; ok {
+				return errors.New("eat_secret_wrapping_keys: must not also be in ear_verifier_claims")
+			}
 		}
 	}
 
