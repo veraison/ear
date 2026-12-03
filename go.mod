@@ -4,9 +4,9 @@ go 1.26.10
 
 require (
 	github.com/fxamacker/cbor/v2 v2.10.0
-	github.com/huandu/xstrings v1.6.3
+	github.com/huandu/xstrings v1.6.6
 	github.com/lestrrat-go/jwx/v4 v4.6.0
-	github.com/spf13/afero v1.15.0
+	github.com/spf13/afero v1.16.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
