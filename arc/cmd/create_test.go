@@ -3,6 +3,7 @@
 package cmd
 
 import (
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -43,10 +44,11 @@ func Test_CreateCmd_skey_file_not_found(t *testing.T) {
 	}
 	cmd.SetArgs(args)
 
-	expectedErr := `loading signing key from "non-existent-skey.json": open non-existent-skey.json: file does not exist`
+	expectedErr := `loading signing key from "non-existent-skey.json"`
 
 	err := cmd.Execute()
-	assert.EqualError(t, err, expectedErr)
+	assert.ErrorContains(t, err, expectedErr)
+	assert.ErrorIs(t, err, os.ErrNotExist)
 }
 
 func Test_CreateCmd_skey_file_bad_format(t *testing.T) {
@@ -109,10 +111,11 @@ func Test_CreateCmd_input_file_not_found(t *testing.T) {
 	}
 	cmd.SetArgs(args)
 
-	expectedErr := `loading EAR claims-set from "non-existent-input.json": open non-existent-input.json: file does not exist`
+	expectedErr := `loading EAR claims-set from "non-existent-input.json"`
 
 	err := cmd.Execute()
-	assert.EqualError(t, err, expectedErr)
+	assert.ErrorContains(t, err, expectedErr)
+	assert.ErrorIs(t, err, os.ErrNotExist)
 }
 
 func Test_CreateCmd_input_file_bad_format(t *testing.T) {
