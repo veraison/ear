@@ -3,6 +3,7 @@
 package cmd
 
 import (
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -42,10 +43,11 @@ func Test_VerifyCmd_pkey_file_not_found(t *testing.T) {
 	}
 	cmd.SetArgs(args)
 
-	expectedErr := `loading verification key from "non-existent-pkey.json": open non-existent-pkey.json: file does not exist`
+	expectedErr := `loading verification key from "non-existent-pkey.json"`
 
 	err := cmd.Execute()
-	assert.EqualError(t, err, expectedErr)
+	assert.ErrorContains(t, err, expectedErr)
+	assert.ErrorIs(t, err, os.ErrNotExist)
 }
 
 func Test_VerifyCmd_pkey_file_bad_format(t *testing.T) {
@@ -83,10 +85,11 @@ func Test_VerifyCmd_input_file_not_found(t *testing.T) {
 	}
 	cmd.SetArgs(args)
 
-	expectedErr := `loading signed EAR from "non-existent-ear.jwt": open non-existent-ear.jwt: file does not exist`
+	expectedErr := `loading signed EAR from "non-existent-ear.jwt"`
 
 	err := cmd.Execute()
-	assert.EqualError(t, err, expectedErr)
+	assert.ErrorContains(t, err, expectedErr)
+	assert.ErrorIs(t, err, os.ErrNotExist)
 }
 
 func Test_VerifyCmd_input_file_bad_format(t *testing.T) {
