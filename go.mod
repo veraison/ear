@@ -4,9 +4,9 @@ go 1.26.10
 
 require (
 	github.com/fxamacker/cbor/v2 v2.10.0
-	github.com/huandu/xstrings v1.6.3
-	github.com/lestrrat-go/jwx/v4 v4.6.0
-	github.com/spf13/afero v1.15.0
+	github.com/huandu/xstrings v1.6.12
+	github.com/lestrrat-go/jwx/v4 v4.8.0
+	github.com/spf13/afero v1.16.1
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
@@ -20,7 +20,7 @@ require (
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/lestrrat-go/dsig v1.4.0 // indirect
+	github.com/lestrrat-go/dsig v1.5.0 // indirect
 	github.com/lestrrat-go/option/v3 v3.0.0-alpha1 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/sagikazarmark/locafero v0.12.0 // indirect
