@@ -4,6 +4,7 @@
 package ear
 
 import (
+	"encoding/base64"
 	"fmt"
 	"testing"
 
@@ -277,6 +278,17 @@ func TestSubmod_round_trip(t *testing.T) {
 				0x31, 0x70, 0x42, 0x43, 0x67, 0x74, 0x67, 0x22,
 			},
 		},
+		{
+			title: "ok eat.NestedToken with a CWT",
+			submod: Submod{
+				&eat.NestedToken{
+					Type: eat.NestedTokenCBOR,
+					Data: testCWT,
+				},
+			},
+			expectedJSON: `["CBOR","` + base64.RawURLEncoding.EncodeToString(testCWT) + `"]`,
+			expectedCBOR: append([]byte{0x58, 0xd2}, testCWT...), // bstr(210)
+		},
 	}
 
 	for _, tc := range testCases {
@@ -357,7 +369,25 @@ func TestSubmod_UnmarshalCBOR_negative(t *testing.T) {
 		{
 			title: "err bad CBOR",
 			input: []byte{0xde, 0xad, 0xbe, 0xef},
-			err:   "unexpected CBOR major type 6 (expected 3, 4, or 5)",
+			err:   "unexpected CBOR major type 6 (expected 2, 3, or 5)",
+		},
+		{
+			title: "err bad eat.NestedToken",
+			input: []byte{
+				0x43,       // bstr(3)
+				0xd8, 0x2a, // . tag(42)
+				0x01, //       . . 1
+			},
+			err: "nested token: unexpected tag 42",
+		},
+		{
+			title: "err array",
+			input: []byte{
+				0x82, // array(2)
+				0x01, // . [0]1
+				0x02, // . [1]2
+			},
+			err: "unexpected CBOR major type 4 (expected 2, 3, or 5)",
 		},
 	}
 
@@ -501,6 +531,22 @@ func TestSubmods_set_get(t *testing.T) {
 
 	_, err = submods.GetNestedToken("test-appraisal")
 	assert.ErrorContains(t, err, "not a nested token")
+}
+
+func TestSubmods_AddCWT_CBOR_round_trip(t *testing.T) {
+	result := NewAttestationResult("test-build", "test-developer")
+	result.Submods.AddCWT("test-nested", testCWT)
+
+	encoded, err := result.MarshalCBOR()
+	assert.NoError(t, err)
+
+	var decoded AttestationResult
+	err = decoded.UnmarshalCBOR(encoded)
+	assert.NoError(t, err)
+
+	token, err := decoded.Submods.GetNestedToken("test-nested")
+	assert.NoError(t, err)
+	assert.Equal(t, &eat.NestedToken{Type: eat.NestedTokenCBOR, Data: testCWT}, token)
 }
 
 func TestSubmods_Validate(t *testing.T) {

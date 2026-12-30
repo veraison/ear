@@ -155,8 +155,8 @@ func (o *Submod) UnmarshalCBOR(data []byte) error {
 
 	majorType := (data[0] & 0xe0) >> 5
 	switch majorType {
-	case 3, 4:
-		// ( string -> JWT | array -> JSON-Selector ) -> Nested-Token
+	case 2, 3:
+		// ( bstr -> CWT | tstr -> JWT ) -> Nested-Token
 		var token eat.NestedToken
 		if err := token.UnmarshalCBOR(data); err != nil {
 			return fmt.Errorf("nested token: %w", err)
@@ -193,7 +193,7 @@ func (o *Submod) UnmarshalCBOR(data []byte) error {
 			o.value = &result
 		}
 	default:
-		return fmt.Errorf("unexpected CBOR major type %d (expected 3, 4, or 5)", majorType)
+		return fmt.Errorf("unexpected CBOR major type %d (expected 2, 3, or 5)", majorType)
 	}
 
 	return nil
