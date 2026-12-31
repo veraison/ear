@@ -12,7 +12,7 @@ require (
 	github.com/stretchr/testify v1.12.1
 	github.com/veraison/cmw v0.3.0
 	github.com/veraison/eat v0.0.0-20261009144514-752feb05b2e9
-	github.com/veraison/go-cose v1.3.0
+	github.com/veraison/go-cose v1.3.1-0.20261127152821-bb1fb5529f8d
 )
 
 require (
